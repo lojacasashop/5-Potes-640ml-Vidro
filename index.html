@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Checkout Seguro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f8;
+  --card:#ffffff;
+  --text:#111827;
+  --muted:#6b7280;
+  --primary:#008000;
+  --success:#16a34a;
+  --danger:#dc2626;
+  --border:#e5e7eb;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  font-family:'Poppins', sans-serif;
+  color:var(--text);
+}
+.container{max-width:480px;margin:auto;padding-bottom:90px;}
+.header{background:var(--card);padding:20px;text-align:center;border-bottom:1px solid var(--border);}
+.header h1{font-size:28px;font-weight:700;}
+.secure{color:var(--success);font-size:14px;font-weight:600;}
+.card{background:var(--card);margin:14px;padding:16px;border-radius:8px;border:1px solid var(--border);box-shadow:0 2px 6px rgba(0,0,0,0.05);}
+.card h2{font-size:16px;font-weight:700;margin-bottom:12px;}
+input,select{width:100%;height:48px;padding:0 14px;border:1px solid var(--border);font-size:14px;border-radius:6px;}
+input:focus{outline:none;border-color:#2563eb;}
+.field{margin-bottom:12px}
+.row{display:flex;gap:10px}
+.phone{display:flex;gap:8px}
+.phone select{width:90px}
+.summary p{display:flex;justify-content:space-between;font-size:14px;margin:6px 0;}
+.summary strong{font-size:18px;font-weight:700;}
+.qty-controls{display:flex;align-items:center;gap:10px;margin:6px 0 14px 0;}
+.qty-controls button{width:36px;height:36px;font-size:18px;cursor:pointer;border:1px solid var(--border);background:#fff;border-radius:6px;}
+.qty-controls input{width:60px;text-align:center;border:1px solid var(--border);height:36px;border-radius:6px;}
+.product{display:flex;justify-content:space-between;font-size:16px;margin-bottom:10px;font-weight:700;}
+.product img{max-width:100px;max-height:100px;object-fit:contain;margin-right:10px;border-radius:6px;}
+.upsell{border:1px solid #fecaca;background:#fff5f5;margin:14px;padding:14px;border-radius:8px;display:flex;align-items:center;}
+.upsell img{max-width:80px;max-height:80px;object-fit:contain;border-radius:6px;}
+.upsell label{display:flex;gap:10px;cursor:pointer;flex:1;}
+.upsell input{width:18px;height:18px}
+.upsell small{color:#dc2626;font-weight:700;}
+.payment{margin:14px;padding:16px;border:1px solid var(--border);background:var(--card);border-radius:8px;font-weight:700;}
+.fixed-button{position:fixed;bottom:0;left:0;width:100%;height:64px;background:var(--primary);color:#fff;font-size:18px;border:none;cursor:pointer;font-weight:700;border-radius:0;}
+#pixModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:9999;}
+#pixModal .box{background:#fff;max-width:420px;margin:12% auto;padding:20px;position:relative;border-radius:10px;}
+#pixTimer{text-align:center;color:#dc2626;font-weight:700;margin-top:10px;}
+.copy-btn{width:100%;height:48px;background:#16a34a;color:#fff;border:none;font-size:16px;cursor:pointer;margin-top:10px;font-weight:700;}
+@media(max-width:500px){.row{flex-direction:column;}.qty-controls input{width:100%;}.qty-controls button{width:48px;height:48px;}.product img{max-width:80px;max-height:80px;}.upsell img{max-width:70px;max-height:70px;}}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="header">
+  <h1>Resumo do Pedido</h1>
+  <div class="secure">🔒 Seus dados estão seguros e criptografados</div>
+</div>
+
+<!-- ENDEREÇO DE ENTREGA -->
+<div class="card">
+  <h2>Endereço de entrega</h2>
+  <input class="field" id="cep" placeholder="CEP *">
+  <input class="field" id="rua" placeholder="Rua, Avenida, etc. *">
+  <div class="row field">
+    <input id="numero" placeholder="Número *">
+    <input id="apto" placeholder="Apto, Bloco, etc.">
+  </div>
+  <input class="field" id="bairro" placeholder="Bairro *">
+  <div class="row field">
+    <input id="cidade" placeholder="Cidade *">
+    <input id="uf" placeholder="UF *">
+  </div>
+</div>
+
+<!-- CPF/CNPJ -->
+<div class="card">
+  <h2>CPF/CNPJ</h2>
+  <input placeholder="CPF ou CNPJ">
+</div>
+
+<!-- DADOS PESSOAIS -->
+<div class="card">
+  <h2>Dados pessoais</h2>
+  <input class="field" placeholder="Ex.: Maria da Silva *">
+  <input class="field" placeholder="Ex.: maria@email.com *">
+  <div class="phone">
+    <select><option>🇧🇷 +55</option></select>
+    <input placeholder="(11) 90000-0000">
+  </div>
+</div>
+
+<!-- RESUMO DO PRODUTO -->
+<div class="card">
+  <h2>Resumo</h2>
+
+  <div class="product">
+    <img src="https://http2.mlstatic.com/D_637473-MLA100035549237_122025-C.jpg" alt="Conjunto 5 Potes">
+    <span>Conjunto 5 Potes 640ml Vidro Hermético</span>
+    <strong id="productPrice">R$ 33,99</strong>
+  </div>
+
+  <div class="qty-controls">
+    <button onclick="changeQty(-1)">-</button>
+    <input type="number" id="qty" value="1" min="1">
+    <button onclick="changeQty(1)">+</button>
+  </div>
+
+  <div class="summary">
+    <p>Produtos <span id="subtotal">R$ 33,99</span></p>
+    <p>Desconto <span>- R$ 1,80</span></p>
+    <p><strong>Total</strong> <strong id="total">R$ 32,19</strong></p>
+  </div>
+</div>
+
+<!-- UPSELLS -->
+<div class="upsell">
+  <img src="https://down-br.img.susercontent.com/file/sg-11134201-7rdwp-lxvh4cqsqort8d" alt="Kit Conjunto de Potes">
+  <label>
+    <input type="checkbox" onchange="toggleUpsell(41.43,this)">
+    <div>
+      <small>🎁 Aproveite e leve com desconto</small>
+      <p>Kit Conjunto de Potes 10 peças</p>
+      <strong>R$ 41,43</strong>
+    </div>
+  </label>
+</div>
+
+<div class="upsell">
+  <img src="https://a-static.mlcdn.com.br/800x600/faqueiro-tramontina-inox-20-pecas-buzios/magazineluiza/235025700/77bc3f6686487b52f3ac609229f43db3.jpg" alt="Jogo de Talheres">
+  <label>
+    <input type="checkbox" onchange="toggleUpsell(34.76,this)">
+    <div>
+      <small>⚡ Oferta Relâmpago</small>
+      <p>Jogo de Talheres Faqueiro Inox</p>
+      <strong>R$ 34,76</strong>
+    </div>
+  </label>
+</div>
+
+<div class="payment">
+  <strong>PIX</strong> • Pagamento instantâneo
+</div>
+
+</div>
+
+<!-- BOTÃO FIXO -->
+<button class="fixed-button" onclick="openPix()">
+  Finalizar Pedido • <span id="finalBtn">R$ 32,19</span>
+</button>
+
+<!-- MODAL PIX -->
+<div id="pixModal">
+  <div class="box">
+    <button onclick="closePix()" style="position:absolute;top:10px;right:10px">✕</button>
+    <h2 style="text-align:center;font-weight:700">Pague com PIX</h2>
+    <p style="font-size:14px;color:#374151;text-align:center;font-weight:700">
+      Copie o código abaixo e cole no app do seu banco
+    </p>
+    <div id="pixCode" style="background:#f3f4f6;padding:12px;font-size:12px;word-break:break-all;font-weight:700">
+00020126580014BR.GOV.BCB.PIX0136c9b4e7b3-9f8d-4c8b-a123-EXEMPLOPIX520400005303986540558.075802BR5920LOJA CASA SHOP6009SAO PAULO62070503***
+    </div>
+    <button class="copy-btn" onclick="copyPix()">Copiar código PIX</button>
+    <p id="pixTimer">05:00</p>
+  </div>
+</div>
+
+<script>
+let base=33.99,discount=1.80,extras=0,time=300,interval;
+
+function update(){
+  let qty=parseInt(document.getElementById("qty").value);
+  let subtotal=(base*qty)+extras;
+  let total=subtotal-discount;
+  document.getElementById("subtotal").innerText="R$ "+subtotal.toFixed(2);
+  document.getElementById("total").innerText="R$ "+total.toFixed(2);
+  document.getElementById("finalBtn").innerText="R$ "+total.toFixed(2);
+}
+
+function changeQty(amount){
+  let input=document.getElementById("qty");
+  let value=parseInt(input.value)+amount;
+  if(value<1) value=1;
+  input.value=value;
+  update();
+}
+
+function toggleUpsell(price,el){
+  extras+=el.checked?price:-price;
+  update();
+}
+
+function openPix(){
+  document.getElementById("pixModal").style.display="block";
+  time=300;
+  clearInterval(interval);
+  interval=setInterval(()=>{
+    let m=Math.floor(time/60),s=time%60;
+    document.getElementById("pixTimer").innerText=`${m}:${s<10?"0":""}${s}`;
+    if(time--<=0)clearInterval(interval);
+  },1000);
+}
+
+function closePix(){
+  document.getElementById("pixModal").style.display="none";
+  clearInterval(interval);
+}
+
+function copyPix(){
+  const text=document.getElementById("pixCode").innerText;
+  navigator.clipboard.writeText(text);
+  alert("Código PIX copiado com sucesso!");
+}
+
+// AUTOCOMPLETE CEP
+document.getElementById('cep').addEventListener('blur', function(){
+  const cep=this.value.replace(/\D/g,'');
+  if(cep.length===8){
+    fetch(`https://viacep.com.br/ws/${cep}/json/`)
+      .then(res=>res.json())
+      .then(data=>{
+        if(!data.erro){
+          document.getElementById('rua').value=data.logradouro;
+          document.getElementById('bairro').value=data.bairro;
+          document.getElementById('cidade').value=data.localidade;
+          document.getElementById('uf').value=data.uf;
+        }
+      })
+      .catch(err=>console.log(err));
+  }
+});
+
+document.getElementById("qty").addEventListener("change",update);
+update();
+</script>
+
+</body>
+</html>
